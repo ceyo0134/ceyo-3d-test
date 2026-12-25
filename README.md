@@ -2,9 +2,8 @@
 
 Resimden 3D model (GLB) yapan site: https://ceyo0134.github.io/ceyo-3d-test/
 
-- Şifreyle girilir. Resmi seçersin, 3D'yi GitHub'ın sunucusu (Actions) repodaki modelle yapar.
-- İlk açılışta bir kez kurulum ister: yalnızca bu repoya, yalnızca Actions izinli bir GitHub anahtarı. Anahtar şifrenle kilitlenip `kasa.json` dosyasına konur.
-- `kasa.json` herkese görünür; güvenliği şifrenin uzunluğuna bağlıdır. Uzun ve başka yerde kullanmadığın bir şifre seç.
+- Resmi seçersin, 3D'yi GitHub'ın sunucusu (Actions) repodaki modelle yapar.
+- İlk açılışta bir kez GitHub anahtarı ister (yalnızca bu repo, yalnızca Actions izni). Anahtar sadece o tarayıcıda saklanır, repoya konmaz.
 - Resim repoya kaydedilmez. Sonuç şifrelenip `sonuc` dalına konur; yalnızca isteği yapan tarayıcı açabilir. Her yeni iş eskisinin yerine geçer.
 
 | Dosya | Ne işe yarar |

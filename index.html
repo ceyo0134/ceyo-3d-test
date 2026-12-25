@@ -51,35 +51,11 @@ ol li{margin-bottom:8px}
   <progress id="cubuk" hidden></progress>
 
   <form id="giris" hidden>
-    <label class="f" for="sifre">Şifre</label>
-    <input type="password" id="sifre" autocomplete="current-password" required>
-    <button>Gir</button>
-    <p class="not"><a href="?kurulum">Yeniden kurulum yap</a></p>
-  </form>
-
-  <form id="kurulum" hidden>
-    <p><b>İlk kurulum (bir kez).</b> Sunucuyu çalıştırmak için bir GitHub anahtarı gerekiyor. Anahtar, senin şifrenle kilitlenip saklanır.</p>
-    <ol>
-      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Bu sayfada anahtar oluştur</a>: <b>Repository access</b> → <b>Only select repositories</b> → <b>ceyo-3d-test</b>. <b>Permissions</b> → <b>Actions</b> → <b>Read and write</b>. Başka izin verme. En alttaki <b>Generate token</b>'a bas ve kopyala.</li>
-      <li>Anahtarı aşağıya yapıştır, kendine uzun bir şifre belirle (en az 9 karakter).</li>
-    </ol>
+    <p><b>Bir kez yapacaksın.</b> GitHub anahtarını yapıştır. Yalnızca bu telefonun tarayıcısında saklanır.</p>
+    <p class="not"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Anahtar oluştur</a>: Only select repositories → ceyo-3d-test, Permissions → Actions → Read and write.</p>
     <label class="f" for="anahtar">GitHub anahtarı</label>
     <input type="password" id="anahtar" autocomplete="off" required>
-    <label class="f" for="s1">Yeni şifre</label>
-    <input type="password" id="s1" autocomplete="new-password" minlength="9" required>
-    <label class="f" for="s2">Şifre tekrar</label>
-    <input type="password" id="s2" autocomplete="new-password" minlength="9" required>
-    <button>Kilitle</button>
-    <div id="son" hidden>
-      <ol start="3">
-        <li>Aşağıdaki düğmeyle kilitli metni kopyala.</li>
-        <li>GitHub sayfasını aç, büyük boş kutuya yapıştır, <b>Commit changes</b>'e bas.</li>
-        <li>1-2 dakika bekleyip bu sayfayı yenile.</li>
-      </ol>
-      <textarea id="kilitli" readonly></textarea>
-      <button type="button" id="kopyala">Kilitli metni kopyala</button>
-      <a class="btn alt" id="kasaBag" href="https://github.com/ceyo0134/ceyo-3d-test/new/main?filename=kasa.json" target="_blank" rel="noopener">GitHub'da kasa.json oluştur</a>
-    </div>
+    <button>Gir</button>
   </form>
 
   <div id="ana" hidden>
@@ -91,10 +67,10 @@ ol li{margin-bottom:8px}
     <button id="yap" disabled>3D yap</button>
     <button id="dur" class="alt" hidden>Beklemeyi bırak</button>
     <a class="btn" id="indir" hidden download="ceyo-model.glb">GLB dosyasını indir</a>
-    <button id="cikis" class="alt">Çıkış yap</button>
+    <button id="cikis" class="alt">Anahtarı bu telefondan sil</button>
     <p class="not">3D, GitHub'ın sunucusunda yapılır; genelde 1-3 dakika sürer. Resmin repoya kaydedilmez, sonuç şifreli gelir.</p>
   </div>
 </main>
-<script src="uygulama.js?v=2"></script>
+<script src="uygulama.js?v=3"></script>
 </body>
 </html>
