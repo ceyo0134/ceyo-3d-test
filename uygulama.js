@@ -16,6 +16,11 @@ async function sifreAnahtari(sifre,tuz,tur){
 }
 let kasa=null;
 async function basla(){
+  if(new URLSearchParams(location.search).has('kurulum')){
+    // kasa.json zaten varsa yeni dosya acilamaz; duzenleme sayfasina gonder.
+    try{if((await fetch('kasa.json?t='+Date.now(),{cache:'no-store'})).ok){$('kasaBag').href='https://github.com/'+DEPO+'/edit/main/kasa.json';$('kasaBag').textContent="GitHub'da kasa.json'u değiştir (eskisini silip yapıştır)"}}catch{}
+    goster('kurulum');durum('');return;
+  }
   try{
     const r=await fetch('kasa.json?t='+Date.now(),{cache:'no-store'});
     if(r.status===404){goster('kurulum');durum('');return}
