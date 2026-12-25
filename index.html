@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ceyo 3D atölye</title>
+<meta name="description" content="Resimden 3D model yapan site. Her şey telefonunun içinde çalışır.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#1d1512);--ink:light-dark(#2a1a14,#fbeee6);--soft:light-dark(#6d554b,#c9b0a4);--stage:#d9603b;--stage2:#b8452a;--btn:light-dark(#2a1a14,#ffd23f);--btnink:light-dark(#ffffff,#2a1a14);--line:light-dark(#d9c8bf,#4a3830)}
 *{box-sizing:border-box;min-width:0}
@@ -18,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-ap
 .cube{position:absolute;z-index:2;left:50%;bottom:66px;width:min(42vw,190px);transform:translateX(-50%)}
 main{max-width:640px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left)) 48px}
 label.f{display:block;font-weight:600;margin:18px 0 6px}
-input[type=password],select{width:100%;min-height:48px;padding:10px 12px;font:inherit;color:inherit;background:transparent;border:2px solid var(--line);border-radius:10px}
+select{width:100%;min-height:48px;padding:10px 12px;font:inherit;color:inherit;background:transparent;border:2px solid var(--line);border-radius:10px}
 select option{color:#2a1a14;background:#fff}
 button,.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:12px 16px;margin-top:12px;border:0;border-radius:12px;font:600 17px/1.2 inherit;font-family:inherit;background:var(--btn);color:var(--btnink);text-decoration:none;cursor:pointer;text-align:center}
 .alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
@@ -46,137 +47,107 @@ ol{padding-left:22px}a{color:inherit}
   <label class="btn alt" for="dosya" id="dosyaYazi">Resim seç</label>
   <p class="not">En iyisi: tek bir eşya, sade arka plan, tamamı görünen net bir resim.</p>
 
-  <label class="f" for="anahtar">Hugging Face anahtarın</label>
-  <input type="password" id="anahtar" autocomplete="off" placeholder="hf_..." spellcheck="false">
-  <label class="chk"><input type="checkbox" id="hatirla"> Bu telefonda hatırla</label>
-  <p class="not">Yalnızca Hugging Face'e gönderilir. Kimseyle paylaşma.</p>
-
-  <label class="f" for="kalite">Kalite</label>
-  <select id="kalite"><option value="512">Hızlı (512)</option><option value="1024" selected>Güzel (1024)</option></select>
+  <label class="f" for="kalite">Model</label>
+  <select id="kalite"><option value="2">Hafif, oyun için</option><option value="4">Detaylı, dosyası büyük</option></select>
 
   <button id="yap" disabled>3D yap</button>
   <button id="dur" class="alt" hidden>Durdur</button>
   <p id="durum" role="status" aria-live="polite">Önce bir resim seç.</p>
   <progress id="cubuk" max="100" hidden></progress>
+  <p class="not" id="ilk" hidden>İlk seferde yaklaşık 560 MB iner. Wi-Fi'ye bağlan. Sonrakilerde tekrar inmez.</p>
   <a class="btn" id="indir" hidden>GLB dosyasını indir</a>
+  <button id="temizle" class="alt" hidden>Resmi ve modeli sil</button>
 
   <details>
-    <summary>Anahtar nasıl alınır?</summary>
-    <ol>
-      <li><a href="https://huggingface.co/join" target="_blank" rel="noopener">huggingface.co</a> sitesinde ücretsiz hesap aç.</li>
-      <li><a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Anahtar sayfasına</a> gir, "Create new token" düğmesine bas.</li>
-      <li>Tür olarak <b>Read</b> seç, bir isim yaz, oluştur.</li>
-      <li>hf_ ile başlayan yazıyı kopyalayıp yukarıya yapıştır.</li>
-    </ol>
+    <summary>Bu site nasıl çalışıyor?</summary>
+    <p>Yapay zekâ modeli bu sitenin GitHub reposunda durur. Telefonuna bir kez iner, sonra 3D'yi telefonunun kendisi yapar. Anahtar, üyelik ve sunucu yoktur. Resmin ve modelin telefonundan çıkmaz.</p>
+    <p>Tek resimden yaptığı için görünmeyen arka tarafı tahmin eder.</p>
   </details>
   <details>
-    <summary>Bu site nasıl çalışıyor?</summary>
-    <p>Resmin, Microsoft'un Hugging Face'teki <a href="https://huggingface.co/spaces/microsoft/TRELLIS.2" target="_blank" rel="noopener">TRELLIS.2 sayfasına</a> gönderilir ve model orada üretilir. Yani yerel değildir. Kendi hesabının ücretsiz günlük hakkını kullanır, hakkın bitince ertesi günü beklemen gerekir.</p>
+    <summary>Ayarlar</summary>
+    <label class="chk"><input type="checkbox" id="islemci"> Ekran kartını kullanma (yavaş ama daha az sorun çıkarır)</label>
+    <p class="not">Sayfa kapanıyorsa veya model bozuk çıkıyorsa işaretle.</p>
+    <button id="modelsil" class="alt">İnen yapay zekâ dosyalarını telefondan sil</button>
   </details>
+  <p class="not">TripoSR (MIT) · silueta / rembg · onnxruntime-web · model-viewer</p>
 </main>
 <script>
 {
-const KOK='https://microsoft-trellis-2.hf.space', API=KOK+'/gradio_api';
-const $=id=>document.getElementById(id);
-let resim=null, kesici=null, eskiUrl=null, eskiOn=null;
-const depo={al(){try{return localStorage.getItem('ceyo3d_hf')||''}catch{return''}},yaz(v){try{v?localStorage.setItem('ceyo3d_hf',v):localStorage.removeItem('ceyo3d_hf')}catch{}}};
-$('anahtar').value=depo.al(); $('hatirla').checked=!!$('anahtar').value;
+const $=id=>document.getElementById(id), DEPO='ceyo3d-model-v1';
+const hafiza={al(k){try{return localStorage.getItem('ceyo3d_'+k)}catch{return null}},yaz(k,v){try{v==null?localStorage.removeItem('ceyo3d_'+k):localStorage.setItem('ceyo3d_'+k,v)}catch{}}};
+hafiza.yaz('hf',null);
+let resim=null, isci=null, calisiyor=false, kilit=null, uGlb=null, uOn=null, motor='';
 const durum=(t,h)=>{$('durum').textContent=t;$('durum').className=h?'hata':''};
 const cubuk=v=>{const c=$('cubuk');c.hidden=v===null;if(v===undefined)c.removeAttribute('value');else if(v!==null)c.value=v};
-const hazir=()=>{$('yap').disabled=!!kesici||!resim||!$('anahtar').value.trim()};
-$('anahtar').oninput=()=>{if($('hatirla').checked)depo.yaz($('anahtar').value.trim());hazir()};
-$('hatirla').onchange=()=>depo.yaz($('hatirla').checked?$('anahtar').value.trim():'');
+const hazir=()=>{$('yap').disabled=calisiyor||!resim;$('dur').hidden=!calisiyor;$('dosya').disabled=$('temizle').disabled=$('modelsil').disabled=$('islemci').disabled=calisiyor};
+const inmisMi=async()=>{try{return (await (await caches.open(DEPO)).keys()).length>=14}catch{return false}};
+const ilkYaz=async()=>{$('ilk').hidden=await inmisMi()}; ilkYaz();
 
+$('islemci').checked=hafiza.al('islemci')==='1';
+$('islemci').onchange=()=>hafiza.yaz('islemci',$('islemci').checked?'1':null);
+// Geçen sefer ekran kartıyla çalışırken sayfa çöktüyse bu kez işlemciyi kullan.
+if(hafiza.al('yarim')==='webgpu'){$('islemci').checked=true;hafiza.yaz('islemci','1');durum('Geçen sefer yarıda kalmış. Bu kez ekran kartı kapalı denenecek.')}
+hafiza.yaz('yarim',null);
+
+// Çok çekirdek için gereken başlıkları ekleyen küçük yardımcı; ilk açılışta sayfa bir kez yenilenir.
+if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+  let y;try{y=sessionStorage.getItem('ceyo3d_y')}catch{y='1'}
+  if(!crossOriginIsolated&&!y&&!resim){sessionStorage.setItem('ceyo3d_y','1');location.reload()}
+}).catch(()=>{});
+
+const modelGizle=()=>{document.querySelector('model-viewer')?.remove();if(uGlb)URL.revokeObjectURL(uGlb);uGlb=null;$('indir').hidden=true;$('indir').removeAttribute('href')};
 $('dosya').onchange=async e=>{
   const f=e.target.files[0]; if(!f)return;
   try{
-    const b=await createImageBitmap(f), k=Math.min(1,1024/Math.max(b.width,b.height));
-    const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(b.width*k)); c.height=Math.max(1,Math.round(b.height*k));
-    c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+    const b=await createImageBitmap(f), k=Math.min(1,1024/Math.max(b.width,b.height)), c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(b.width*k)); c.height=Math.max(1,Math.round(b.height*k)); c.getContext('2d').drawImage(b,0,0,c.width,c.height); b.close?.();
     resim=await new Promise((o,r)=>c.toBlob(x=>x?o(x):r(new Error()),'image/png'));
-    if(eskiOn)URL.revokeObjectURL(eskiOn);
-    $('onizle').src=eskiOn=URL.createObjectURL(resim); $('onizle').hidden=false; $('kup').style.display='none';
-    document.querySelector('model-viewer')?.remove(); $('indir').hidden=true;
-    $('dosyaYazi').textContent='Resmi değiştir';
-    durum($('anahtar').value.trim()?'Hazır. 3D yap düğmesine bas.':'Şimdi anahtarını yapıştır.');
+    if(uOn)URL.revokeObjectURL(uOn); modelGizle();
+    $('onizle').src=uOn=URL.createObjectURL(resim); $('onizle').hidden=false; $('kup').style.display='none'; $('temizle').hidden=false;
+    $('dosyaYazi').textContent='Resmi değiştir'; durum('Hazır. 3D yap düğmesine bas.');
   }catch{resim=null;durum('Bu resim açılamadı. PNG veya JPG dene.',true)}
   hazir();
 };
-
 const cevir=m=>{
-  m=String(m||'');
-  if(/quota|exceeded|limit/i.test(m))return 'Ücretsiz hakkın bitmiş görünüyor. Yarın tekrar dene ya da kaliteyi Hızlı yap.';
-  if(/401|403|token|unauthor|credential/i.test(m))return 'Anahtar kabul edilmedi. Doğru kopyaladığına bak.';
-  if(/failed to fetch|network|load failed/i.test(m))return 'Sunucuya ulaşılamadı. İnternetine bak, sonra tekrar dene.';
-  if(/50[0-9]/.test(m))return 'Microsoft\'un sayfası şu an cevap vermiyor. Biraz sonra dene.';
-  return 'Olmadı: '+(m||'bilinmeyen hata').slice(0,200);
+  if(m.startsWith('INDIRME'))return 'Model inemedi. İnternetine bakıp tekrar bas, kaldığı parçadan devam eder.';
+  if(m==='NESNEYOK')return 'Resimde belirgin bir eşya bulamadım. Arka planı sade başka bir resim dene.';
+  if(m==='BOSMODEL')return 'Bu resimden şekil çıkmadı. Başka bir resim dene.';
+  if(/memory|alloc|bad_alloc|RangeError|Array buffer/i.test(m))return 'Telefonun belleği yetmedi. Diğer uygulamaları kapatıp tekrar dene.';
+  return 'Olmadı: '+m.slice(0,160);
 };
-async function iste(url,ayar={}){
-  const r=await fetch(url,{...ayar,headers:{...(ayar.headers||{}),'X-HF-Authorization':'Bearer '+$('anahtar').value.trim()},signal:kesici.signal});
-  if(!r.ok)throw new Error(r.status+' '+(await r.text().catch(()=>'')).slice(0,200));
-  return r;
+const bitir=()=>{calisiyor=false;kilit?.release?.().catch(()=>{});kilit=null;hafiza.yaz('yarim',null);cubuk(null);hazir();ilkYaz()};
+async function goster(blob){
+  modelGizle(); uGlb=URL.createObjectURL(blob); $('indir').href=uGlb; $('indir').download='ceyo-model.glb'; $('indir').hidden=false;
+  await import('./kutuphane/model-viewer.min.js');
+  const g=document.createElement('model-viewer'); for(const [k,v] of Object.entries({'camera-controls':'','auto-rotate':'','shadow-intensity':'1','touch-action':'pan-y','alt':'Üretilen 3D model'}))g.setAttribute(k,v);
+  g.src=uGlb; $('onizle').hidden=true; $('sahne').append(g); scrollTo({top:0,behavior:'smooth'});
 }
-async function calistir(ayar,ad,veri,oturum,haber){
-  const d=ayar.dependencies.find(x=>x.api_name===ad); if(!d)throw new Error('Sayfanın yapısı değişmiş ('+ad+' yok).');
-  const {event_id}=await (await iste(API+'/queue/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:veri,fn_index:d.id,session_hash:oturum,event_data:null,trigger_id:null})})).json();
-  const oku=(await iste(API+'/queue/data?session_hash='+oturum)).body.getReader(), coz=new TextDecoder(); let tampon='';
-  try{
-    for(;;){
-      const {done,value}=await oku.read(); if(done)throw new Error('Bağlantı yarıda kesildi.');
-      tampon+=coz.decode(value,{stream:true}).replace(/\r/g,''); let i;
-      while((i=tampon.indexOf('\n\n'))>=0){
-        const p=tampon.slice(0,i); tampon=tampon.slice(i+2);
-        const s=p.split('\n').filter(l=>l.startsWith('data:')).map(l=>l.slice(5)).join('\n'); if(!s)continue;
-        const m=JSON.parse(s); if(m.event_id&&m.event_id!==event_id)continue;
-        if(m.msg==='estimation')haber?.('sira',m.rank);
-        else if(m.msg==='process_starts')haber?.('basladi');
-        else if(m.msg==='progress'){const q=m.progress_data?.at(-1);if(q)haber?.('ilerleme',q.length?q.index/q.length*100:q.progress!=null?q.progress*100:undefined)}
-        else if(m.msg==='process_completed'){if(!m.success||m.output?.error)throw new Error(m.output?.error||'Sunucu üretemedi.');return m.output.data}
-        else if(m.msg==='unexpected_error')throw new Error(m.message);
-      }
-    }
-  }finally{oku.cancel().catch(()=>{})}
-}
-const dosyaVerisi=(path,ad)=>({path,orig_name:ad,meta:{_type:'gradio.FileData'}});
-
 $('yap').onclick=async()=>{
-  kesici=new AbortController(); hazir(); $('dur').hidden=false; $('dosya').disabled=true; $('indir').hidden=true; cubuk(undefined);
-  let kilit=null; try{kilit=await navigator.wakeLock?.request('screen')}catch{}
-  try{
-    durum('Bağlanıyor…');
-    const ayar=await (await iste(KOK+'/config')).json();
-    const oturum=Math.random().toString(36).slice(2)+Date.now().toString(36);
-    await calistir(ayar,'start_session',[],oturum);
-    durum('Resim gönderiliyor…');
-    const f=new FormData(); f.append('files',resim,'resim.png');
-    const [yol]=await (await iste(API+'/upload',{method:'POST',body:f})).json();
-    durum('Arka plan siliniyor…');
-    const [temiz]=await calistir(ayar,'preprocess_image',[dosyaVerisi(yol,'resim.png')],oturum);
-    const haber=(t,v)=>{
-      if(t==='sira'){durum(v>0?'Sıradasın, önünde '+v+' kişi var…':'Sıra sende, başlıyor…')}
-      else if(t==='basladi')durum('3D model yapılıyor. Birkaç dakika sürebilir, sayfayı kapatma.');
-      else cubuk(v);
+  calisiyor=true; hazir(); modelGizle(); $('onizle').hidden=false; durum('Başlıyor…'); cubuk(undefined);
+  try{kilit=await navigator.wakeLock?.request('screen')}catch{}
+  navigator.storage?.persist?.().catch(()=>{});
+  if(!isci){
+    isci=new Worker('isci.js',{type:'module'});
+    isci.onerror=e=>{console.error(e.message);isci?.terminate();isci=null;durum(cevir(e.message||'program açılamadı, tarayıcını güncelle'),true);bitir()};
+    isci.onmessage=async({data:m})=>{
+      if(m.tip==='adim'){durum(m.yazi);cubuk(m.yuzde==null?undefined:Math.min(100,m.yuzde))}
+      else if(m.tip==='motor'){motor=m.ep;hafiza.yaz('yarim',m.ep)}
+      else if(m.tip==='hata'){durum(cevir(m.mesaj),true);bitir()}
+      else if(m.tip==='bitti'){
+        const dk=Math.floor(m.sure/60), sn=Math.round(m.sure%60);
+        durum('Bitti! '+(m.blob.size/1e6).toFixed(1).replace('.',',')+' MB, '+m.ucgen.toLocaleString('tr-TR')+' üçgen, '+(dk?dk+' dk ':'')+sn+' sn sürdü.'); bitir();
+        try{await goster(m.blob)}catch{durum('Bitti! Önizleme açılamadı ama dosyayı indirebilirsin.')}
+      }
     };
-    const tohum=Math.floor(Math.random()*2147483647);
-    const [cikti]=await calistir(ayar,'generate_glb',[dosyaVerisi(temiz.path,temiz.orig_name||'resim.png'),tohum,$('kalite').value,7.5,.7,12,5,7.5,.5,12,3,1,0,12,3,100000,1024],oturum,haber);
-    if(!cikti?.path)throw new Error('Sunucu dosya göndermedi.');
-    durum('Model indiriliyor…'); cubuk(undefined);
-    const glb=await (await iste(API+'/file='+cikti.path.split('/').map(encodeURIComponent).join('/'))).blob();
-    if(await glb.slice(0,4).text()!=='glTF')throw new Error('Gelen dosya 3D model değil.');
-    if(eskiUrl)URL.revokeObjectURL(eskiUrl);
-    eskiUrl=URL.createObjectURL(new Blob([glb],{type:'model/gltf-binary'}));
-    $('indir').href=eskiUrl; $('indir').download='ceyo-model.glb'; $('indir').hidden=false;
-    durum('Bitti! '+(glb.size/1048576).toFixed(1).replace('.',',')+' MB. Parmağınla çevirip bakabilirsin.');
-    try{
-      await import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.1/dist/model-viewer.min.js');
-      document.querySelector('model-viewer')?.remove();
-      const g=document.createElement('model-viewer'); g.setAttribute('camera-controls',''); g.setAttribute('auto-rotate',''); g.setAttribute('shadow-intensity','1'); g.setAttribute('alt','Üretilen 3D model'); g.src=eskiUrl;
-      $('onizle').hidden=true; $('sahne').append(g); scrollTo({top:0,behavior:'smooth'});
-    }catch{durum('Bitti! Önizleme açılamadı ama dosyayı indirebilirsin.')}
-  }catch(e){e.name==='AbortError'?durum('Durduruldu.'):durum(cevir(e.message),true)}
-  finally{kesici=null;kilit?.release?.();cubuk(null);$('dur').hidden=true;$('dosya').disabled=false;hazir()}
+  }
+  isci.postMessage({resim:await createImageBitmap(resim),kat:+$('kalite').value,islemci:$('islemci').checked});
 };
-$('dur').onclick=()=>kesici?.abort();
+$('dur').onclick=()=>{isci?.terminate();isci=null;durum('Durduruldu.');bitir()};
+$('temizle').onclick=()=>{
+  modelGizle(); if(uOn)URL.revokeObjectURL(uOn); resim=uOn=null; $('onizle').hidden=true; $('onizle').removeAttribute('src'); $('dosya').value=''; $('kup').style.display='';
+  $('temizle').hidden=true; $('dosyaYazi').textContent='Resim seç'; durum('Önce bir resim seç.'); hazir();
+};
+$('modelsil').onclick=async()=>{isci?.terminate();isci=null;try{await caches.delete(DEPO)}catch{};durum('Yapay zekâ dosyaları silindi.');ilkYaz()};
 }
 </script>
 </body>

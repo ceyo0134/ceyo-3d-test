@@ -1,28 +1,24 @@
-# Ceyo 3D test
+# Ceyo 3D atölye
 
-Resimden 3D model (GLB) yapma deneme reposu. İki ayrı yol var.
+Resimden 3D model (GLB) yapan site: https://ceyo0134.github.io/ceyo-3d-test/
 
-## 1) Site (`index.html`)
+- **Anahtar, üyelik ve sunucu yok.** Yapay zekâ modeli bu repoda, `model` klasöründe durur.
+- Model telefona bir kez iner (yaklaşık 560 MB), sonra 3D'yi telefonun kendisi yapar.
+- Seçtiğin resim ve çıkan model cihazından çıkmaz.
+- GitHub Pages'in aylık yaklaşık 100 GB veri sınırı var. Bu, ayda kabaca 180 kişinin ilk indirmesi demek.
 
-Resim seç, 3D yap, GLB indir. Model, Microsoft'un Hugging Face'teki
-[TRELLIS.2 sayfasında](https://huggingface.co/spaces/microsoft/TRELLIS.2) üretilir (yerel değildir).
-Kendi ücretsiz Hugging Face anahtarın gerekir. **Anahtarını bu repoya asla yazma.**
+| Dosya | Ne işe yarar |
+|---|---|
+| `index.html` | Sayfa |
+| `isci.js` | Arka planı siler, modeli çalıştırır, GLB üretir |
+| `sw.js` | Telefonun bütün çekirdeklerinin kullanılmasını sağlar |
+| `model/` | TripoSR (küçültülmüş, 11 parça) ve arka plan silme modeli |
+| `trellis.cpp/` | Ayrı deneme: ekran kartlı bilgisayarlar için TRELLIS.2 programı |
 
-Siteyi yayınlamak için: Settings > Pages > Branch: `main`, klasör: `/ (root)` > Save.
-Ücretsiz GitHub hesabında bunun için reponun herkese açık olması gerekir.
+Bu repo herkese açık. `resim` klasörüne özel resim koyma.
 
-## 2) trellis.cpp testi (GitHub Actions)
+## Lisanslar
 
-1. `resim` klasörüne PNG veya JPG yükle (Add file > Upload files).
-2. Actions > **trellis.cpp testi** > Run workflow.
-3. Bitince sayfanın altındaki **sonuc** dosyasını indir, içinde `model.glb` var.
-
-Resim adını boş bırakırsan en son yüklenen kullanılır.
-
-**Dikkat:** Bu, programı denemek içindir. GitHub, Actions'ın sürekli model üreten bir servis gibi
-kullanılmasına izin vermiyor; siteye bağlama ve art arda çalıştırma.
-Repo herkese açıksa yüklediğin resimleri herkes görebilir.
-
-## Lisans
-
-`trellis.cpp` klasörü [pwilkin/trellis.cpp](https://github.com/pwilkin/trellis.cpp) projesinin kopyasıdır (MIT).
+- TripoSR: MIT (Stability AI, Tripo AI). ONNX sürümü: [cgb/triposr-onnx-webgpu](https://huggingface.co/cgb/triposr-onnx-webgpu), MIT. İçindeki DINO kodlayıcı Apache-2.0.
+- silueta: [rembg](https://github.com/danielgatis/rembg) projesinden, U²-Net tabanlı.
+- onnxruntime-web: MIT. model-viewer: Apache-2.0. trellis.cpp: MIT.
