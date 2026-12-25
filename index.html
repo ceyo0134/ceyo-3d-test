@@ -60,14 +60,14 @@ ol li{margin-bottom:8px}
     <p><b>İlk kurulum (bir kez).</b> Sunucuyu çalıştırmak için bir GitHub anahtarı gerekiyor. Anahtar, senin şifrenle kilitlenip saklanır.</p>
     <ol>
       <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Bu sayfada anahtar oluştur</a>: <b>Repository access</b> → <b>Only select repositories</b> → <b>ceyo-3d-test</b>. <b>Permissions</b> → <b>Actions</b> → <b>Read and write</b>. Başka izin verme. En alttaki <b>Generate token</b>'a bas ve kopyala.</li>
-      <li>Anahtarı aşağıya yapıştır, kendine uzun bir şifre belirle (en az 10 karakter).</li>
+      <li>Anahtarı aşağıya yapıştır, kendine uzun bir şifre belirle (en az 9 karakter).</li>
     </ol>
     <label class="f" for="anahtar">GitHub anahtarı</label>
     <input type="password" id="anahtar" autocomplete="off" required>
     <label class="f" for="s1">Yeni şifre</label>
-    <input type="password" id="s1" autocomplete="new-password" minlength="10" required>
+    <input type="password" id="s1" autocomplete="new-password" minlength="9" required>
     <label class="f" for="s2">Şifre tekrar</label>
-    <input type="password" id="s2" autocomplete="new-password" minlength="10" required>
+    <input type="password" id="s2" autocomplete="new-password" minlength="9" required>
     <button>Kilitle</button>
     <div id="son" hidden>
       <ol start="3">
