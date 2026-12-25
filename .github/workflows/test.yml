@@ -1,0 +1,77 @@
+name: trellis.cpp testi
+on:
+  workflow_dispatch:
+    inputs:
+      resim:
+        description: "resim klasorundeki dosya adi (bos birak = en son yuklenen)"
+        required: false
+        default: ""
+      kaplama:
+        description: "Renk ve kaplama da yapilsin (daha uzun surer)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: trellis-test
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Bilgisayarin gucu
+        run: |
+          nproc; free -h; df -h /
+      - name: Resmi sec
+        env:
+          AD: ${{ inputs.resim }}
+        run: |
+          set -euo pipefail
+          if [ -n "$AD" ]; then
+            F="resim/$(basename -- "$AD")"
+          else
+            F=$(git -c core.quotepath=off log --diff-filter=AM --name-only --format= -- resim | grep -iE '\.(png|jpe?g)$' | while IFS= read -r f; do [ -f "$f" ] && { printf '%s\n' "$f"; break; }; done || true)
+          fi
+          [ -n "$F" ] && [ -f "$F" ] || { echo "::error::Resim bulunamadi. resim klasorune PNG veya JPG yukle."; exit 1; }
+          mkdir -p is && cp -- "$F" is/girdi
+          echo "Secilen resim: $F"
+          printf 'Resim: `%s`\n' "$F" >> "$GITHUB_STEP_SUMMARY"
+      - name: Derle
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build
+          cmake -S trellis.cpp -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target trellis-cli
+      - name: Model dosyalarini indir (kucultulmus q4)
+        env:
+          KAPLAMA: ${{ inputs.kaplama }}
+        run: |
+          set -euo pipefail
+          L="birefnet dinov3 ss_flow ss_dec shape_flow_512 shape_dec"
+          if [ "$KAPLAMA" = "true" ]; then L="$L tex_flow_512 tex_dec"; fi
+          mkdir -p modeller
+          for m in $L; do
+            curl -fsSL --retry 3 -o "modeller/$m.gguf" "https://huggingface.co/ilintar/trellis2-gguf/resolve/main/q4/$m.gguf"
+          done
+          ls -lh modeller
+      - name: 3D modeli uret
+        env:
+          KAPLAMA: ${{ inputs.kaplama }}
+        run: |
+          set -euo pipefail
+          EK=""; if [ "$KAPLAMA" != "true" ]; then EK="--no-texture"; fi
+          /usr/bin/time -v ./build/trellis-cli is/girdi is/model.glb --models modeller --backend CPU --res 512 --faces 50000 --verbose $EK 2>&1 | tee is/kayit.txt
+          test -s is/model.glb
+          { echo "Sure: $(grep 'Elapsed' is/kayit.txt | sed 's/.*): //')"; echo "Bellek (KB): $(grep 'Maximum resident' is/kayit.txt | grep -oE '[0-9]+$')"; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sonuc
+          path: |
+            is/model.glb
+            is/kayit.txt
+          if-no-files-found: warn
+          retention-days: 7
