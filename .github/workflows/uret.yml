@@ -23,7 +23,7 @@ jobs:
             uretici
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           cache: pip
           cache-dependency-path: uretici/gereksinim.txt
       - run: pip install -q -r uretici/gereksinim.txt
