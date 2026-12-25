@@ -171,7 +171,7 @@ $('yap').onclick=async()=>{
       await import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.1/dist/model-viewer.min.js');
       document.querySelector('model-viewer')?.remove();
       const g=document.createElement('model-viewer'); g.setAttribute('camera-controls',''); g.setAttribute('auto-rotate',''); g.setAttribute('shadow-intensity','1'); g.setAttribute('alt','Üretilen 3D model'); g.src=eskiUrl;
-      $('onizle').hidden=true; $('sahne').append(g);
+      $('onizle').hidden=true; $('sahne').append(g); scrollTo({top:0,behavior:'smooth'});
     }catch{durum('Bitti! Önizleme açılamadı ama dosyayı indirebilirsin.')}
   }catch(e){e.name==='AbortError'?durum('Durduruldu.'):durum(cevir(e.message),true)}
   finally{kesici=null;kilit?.release?.();cubuk(null);$('dur').hidden=true;$('dosya').disabled=false;hazir()}
