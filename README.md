@@ -2,18 +2,18 @@
 
 Resimden 3D model (GLB) yapan site: https://ceyo0134.github.io/ceyo-3d-test/
 
-- **Anahtar, üyelik ve sunucu yok.** Yapay zekâ modeli bu repoda, `model` klasöründe durur.
-- Model telefona bir kez iner (yaklaşık 560 MB), sonra 3D'yi telefonun kendisi yapar.
-- Seçtiğin resim ve çıkan model cihazından çıkmaz.
-- GitHub Pages'in aylık yaklaşık 100 GB veri sınırı var. Bu, ayda kabaca 180 kişinin ilk indirmesi demek.
+- Şifreyle girilir. Resmi seçersin, 3D'yi GitHub'ın sunucusu (Actions) repodaki modelle yapar.
+- İlk açılışta bir kez kurulum ister: yalnızca bu repoya, yalnızca Actions izinli bir GitHub anahtarı. Anahtar şifrenle kilitlenip `kasa.json` dosyasına konur.
+- `kasa.json` herkese görünür; güvenliği şifrenin uzunluğuna bağlıdır. Uzun ve başka yerde kullanmadığın bir şifre seç.
+- Resim repoya kaydedilmez. Sonuç şifrelenip `sonuc` dalına konur; yalnızca isteği yapan tarayıcı açabilir. Her yeni iş eskisinin yerine geçer.
 
 | Dosya | Ne işe yarar |
 |---|---|
-| `index.html` | Sayfa |
-| `isci.js` | Arka planı siler, modeli çalıştırır, GLB üretir |
-| `sw.js` | Telefonun bütün çekirdeklerinin kullanılmasını sağlar |
+| `index.html`, `uygulama.js` | Site |
+| `.github/workflows/uret.yml` | Sunucudaki iş |
+| `uretici/uret.py` | Arka planı siler, modeli çalıştırır, renkli GLB üretir |
 | `model/` | TripoSR (küçültülmüş, 11 parça) ve arka plan silme modeli |
-| `trellis.cpp/` | Ayrı deneme: ekran kartlı bilgisayarlar için TRELLIS.2 programı |
+| `trellis.cpp/` | Ayrı deneme: TRELLIS.2 programı |
 
 Bu repo herkese açık. `resim` klasörüne özel resim koyma.
 
@@ -21,4 +21,4 @@ Bu repo herkese açık. `resim` klasörüne özel resim koyma.
 
 - TripoSR: MIT (Stability AI, Tripo AI). ONNX sürümü: [cgb/triposr-onnx-webgpu](https://huggingface.co/cgb/triposr-onnx-webgpu), MIT. İçindeki DINO kodlayıcı Apache-2.0.
 - silueta: [rembg](https://github.com/danielgatis/rembg) projesinden, U²-Net tabanlı.
-- onnxruntime-web: MIT. model-viewer: Apache-2.0. trellis.cpp: MIT.
+- ONNX Runtime: MIT. model-viewer: Apache-2.0. trellis.cpp: MIT.

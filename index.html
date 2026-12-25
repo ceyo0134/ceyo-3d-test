@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Ceyo 3D atölye</title>
-<meta name="description" content="Resimden 3D model yapan site. Her şey telefonunun içinde çalışır.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#1d1512);--ink:light-dark(#2a1a14,#fbeee6);--soft:light-dark(#6d554b,#c9b0a4);--stage:#d9603b;--stage2:#b8452a;--btn:light-dark(#2a1a14,#ffd23f);--btnink:light-dark(#ffffff,#2a1a14);--line:light-dark(#d9c8bf,#4a3830)}
 *{box-sizing:border-box;min-width:0}
@@ -33,6 +33,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 progress{width:100%;height:10px;margin-top:10px;accent-color:#d9603b}
 details{margin-top:26px;border-top:2px solid var(--line);padding-top:12px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 ol{padding-left:22px}a{color:inherit}
+.stage model-viewer{inset:44px 0 0}
+input[type=password]{width:100%;min-height:48px;padding:10px 12px;font:inherit;color:inherit;background:transparent;border:2px solid var(--line);border-radius:10px}
+textarea{width:100%;height:90px;font:13px monospace;color:inherit;background:transparent;border:2px solid var(--line);border-radius:10px;margin-top:12px;word-break:break-all}
+ol li{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -43,112 +47,53 @@ ol{padding-left:22px}a{color:inherit}
   <img id="onizle" alt="Seçtiğin resim" hidden>
 </div>
 <main>
-  <input type="file" id="dosya" accept="image/*">
-  <label class="btn alt" for="dosya" id="dosyaYazi">Resim seç</label>
-  <p class="not">En iyisi: tek bir eşya, sade arka plan, tamamı görünen net bir resim.</p>
+  <p id="durum" role="status" aria-live="polite">Açılıyor…</p>
+  <progress id="cubuk" hidden></progress>
 
-  <label class="f" for="kalite">Model</label>
-  <select id="kalite"><option value="2">Hafif, oyun için</option><option value="4">Detaylı, dosyası büyük</option></select>
+  <form id="giris" hidden>
+    <label class="f" for="sifre">Şifre</label>
+    <input type="password" id="sifre" autocomplete="current-password" required>
+    <button>Gir</button>
+  </form>
 
-  <button id="yap" disabled>3D yap</button>
-  <button id="dur" class="alt" hidden>Durdur</button>
-  <p id="durum" role="status" aria-live="polite">Önce bir resim seç.</p>
-  <progress id="cubuk" max="100" hidden></progress>
-  <p class="not" id="ilk" hidden>İlk seferde yaklaşık 560 MB iner. Wi-Fi'ye bağlan. Sonrakilerde tekrar inmez.</p>
-  <a class="btn" id="indir" hidden>GLB dosyasını indir</a>
-  <button id="temizle" class="alt" hidden>Resmi ve modeli sil</button>
+  <form id="kurulum" hidden>
+    <p><b>İlk kurulum (bir kez).</b> Sunucuyu çalıştırmak için bir GitHub anahtarı gerekiyor. Anahtar, senin şifrenle kilitlenip saklanır.</p>
+    <ol>
+      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Bu sayfada anahtar oluştur</a>: <b>Repository access</b> → <b>Only select repositories</b> → <b>ceyo-3d-test</b>. <b>Permissions</b> → <b>Actions</b> → <b>Read and write</b>. Başka izin verme. En alttaki <b>Generate token</b>'a bas ve kopyala.</li>
+      <li>Anahtarı aşağıya yapıştır, kendine uzun bir şifre belirle (en az 10 karakter).</li>
+    </ol>
+    <label class="f" for="anahtar">GitHub anahtarı</label>
+    <input type="password" id="anahtar" autocomplete="off" required>
+    <label class="f" for="s1">Yeni şifre</label>
+    <input type="password" id="s1" autocomplete="new-password" minlength="10" required>
+    <label class="f" for="s2">Şifre tekrar</label>
+    <input type="password" id="s2" autocomplete="new-password" minlength="10" required>
+    <button>Kilitle</button>
+    <div id="son" hidden>
+      <ol start="3">
+        <li>Aşağıdaki düğmeyle kilitli metni kopyala.</li>
+        <li>GitHub sayfasını aç, büyük boş kutuya yapıştır, <b>Commit changes</b>'e bas.</li>
+        <li>1-2 dakika bekleyip bu sayfayı yenile.</li>
+      </ol>
+      <textarea id="kilitli" readonly></textarea>
+      <button type="button" id="kopyala">Kilitli metni kopyala</button>
+      <a class="btn alt" href="https://github.com/ceyo0134/ceyo-3d-test/new/main?filename=kasa.json" target="_blank" rel="noopener">GitHub'da kasa.json oluştur</a>
+    </div>
+  </form>
 
-  <details>
-    <summary>Bu site nasıl çalışıyor?</summary>
-    <p>Yapay zekâ modeli bu sitenin GitHub reposunda durur. Telefonuna bir kez iner, sonra 3D'yi telefonunun kendisi yapar. Anahtar, üyelik ve sunucu yoktur. Resmin ve modelin telefonundan çıkmaz.</p>
-    <p>Tek resimden yaptığı için görünmeyen arka tarafı tahmin eder.</p>
-  </details>
-  <details>
-    <summary>Ayarlar</summary>
-    <label class="chk"><input type="checkbox" id="islemci"> Ekran kartını kullanma (yavaş ama daha az sorun çıkarır)</label>
-    <p class="not">Sayfa kapanıyorsa veya model bozuk çıkıyorsa işaretle.</p>
-    <button id="modelsil" class="alt">İnen yapay zekâ dosyalarını telefondan sil</button>
-  </details>
-  <p class="not">TripoSR (MIT) · silueta / rembg · onnxruntime-web · model-viewer</p>
+  <div id="ana" hidden>
+    <input type="file" id="dosya" accept="image/*">
+    <label class="btn alt" for="dosya" id="dosyaYazi">Resim seç</label>
+    <p class="not">En iyisi: tek bir eşya ya da karakter, sade arka plan, tamamı görünen net bir resim.</p>
+    <label class="f" for="kalite">Kalite</label>
+    <select id="kalite"><option value="normal">Normal (oyun için)</option><option value="detayli">Detaylı (dosya büyük)</option></select>
+    <button id="yap" disabled>3D yap</button>
+    <button id="dur" class="alt" hidden>Beklemeyi bırak</button>
+    <a class="btn" id="indir" hidden download="ceyo-model.glb">GLB dosyasını indir</a>
+    <button id="cikis" class="alt">Çıkış yap</button>
+    <p class="not">3D, GitHub'ın sunucusunda yapılır; genelde 1-3 dakika sürer. Resmin repoya kaydedilmez, sonuç şifreli gelir.</p>
+  </div>
 </main>
-<script>
-{
-const $=id=>document.getElementById(id), DEPO='ceyo3d-model-v1';
-const hafiza={al(k){try{return localStorage.getItem('ceyo3d_'+k)}catch{return null}},yaz(k,v){try{v==null?localStorage.removeItem('ceyo3d_'+k):localStorage.setItem('ceyo3d_'+k,v)}catch{}}};
-hafiza.yaz('hf',null);
-let resim=null, isci=null, calisiyor=false, kilit=null, uGlb=null, uOn=null, motor='';
-const durum=(t,h)=>{$('durum').textContent=t;$('durum').className=h?'hata':''};
-const cubuk=v=>{const c=$('cubuk');c.hidden=v===null;if(v===undefined)c.removeAttribute('value');else if(v!==null)c.value=v};
-const hazir=()=>{$('yap').disabled=calisiyor||!resim;$('dur').hidden=!calisiyor;$('dosya').disabled=$('temizle').disabled=$('modelsil').disabled=$('islemci').disabled=calisiyor};
-const inmisMi=async()=>{try{return (await (await caches.open(DEPO)).keys()).length>=14}catch{return false}};
-const ilkYaz=async()=>{$('ilk').hidden=await inmisMi()}; ilkYaz();
-
-$('islemci').checked=hafiza.al('islemci')==='1';
-$('islemci').onchange=()=>hafiza.yaz('islemci',$('islemci').checked?'1':null);
-// Geçen sefer ekran kartıyla çalışırken sayfa çöktüyse bu kez işlemciyi kullan.
-if(hafiza.al('yarim')==='webgpu'){$('islemci').checked=true;hafiza.yaz('islemci','1');durum('Geçen sefer yarıda kalmış. Bu kez ekran kartı kapalı denenecek.')}
-hafiza.yaz('yarim',null);
-
-// Çok çekirdek için gereken başlıkları ekleyen küçük yardımcı; ilk açılışta sayfa bir kez yenilenir.
-if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
-  let y;try{y=sessionStorage.getItem('ceyo3d_y')}catch{y='1'}
-  if(!crossOriginIsolated&&!y&&!resim){sessionStorage.setItem('ceyo3d_y','1');location.reload()}
-}).catch(()=>{});
-
-const modelGizle=()=>{document.querySelector('model-viewer')?.remove();if(uGlb)URL.revokeObjectURL(uGlb);uGlb=null;$('indir').hidden=true;$('indir').removeAttribute('href')};
-$('dosya').onchange=async e=>{
-  const f=e.target.files[0]; if(!f)return;
-  try{
-    const b=await createImageBitmap(f), k=Math.min(1,1024/Math.max(b.width,b.height)), c=document.createElement('canvas');
-    c.width=Math.max(1,Math.round(b.width*k)); c.height=Math.max(1,Math.round(b.height*k)); c.getContext('2d').drawImage(b,0,0,c.width,c.height); b.close?.();
-    resim=await new Promise((o,r)=>c.toBlob(x=>x?o(x):r(new Error()),'image/png'));
-    if(uOn)URL.revokeObjectURL(uOn); modelGizle();
-    $('onizle').src=uOn=URL.createObjectURL(resim); $('onizle').hidden=false; $('kup').style.display='none'; $('temizle').hidden=false;
-    $('dosyaYazi').textContent='Resmi değiştir'; durum('Hazır. 3D yap düğmesine bas.');
-  }catch{resim=null;durum('Bu resim açılamadı. PNG veya JPG dene.',true)}
-  hazir();
-};
-const cevir=m=>{
-  if(m.startsWith('INDIRME'))return 'Model inemedi. İnternetine bakıp tekrar bas, kaldığı parçadan devam eder.';
-  if(m==='NESNEYOK')return 'Resimde belirgin bir eşya bulamadım. Arka planı sade başka bir resim dene.';
-  if(m==='BOSMODEL')return 'Bu resimden şekil çıkmadı. Başka bir resim dene.';
-  if(/memory|alloc|bad_alloc|RangeError|Array buffer/i.test(m))return 'Telefonun belleği yetmedi. Diğer uygulamaları kapatıp tekrar dene.';
-  return 'Olmadı: '+m.slice(0,160);
-};
-const bitir=()=>{calisiyor=false;kilit?.release?.().catch(()=>{});kilit=null;hafiza.yaz('yarim',null);cubuk(null);hazir();ilkYaz()};
-async function goster(blob){
-  modelGizle(); uGlb=URL.createObjectURL(blob); $('indir').href=uGlb; $('indir').download='ceyo-model.glb'; $('indir').hidden=false;
-  await import('./kutuphane/model-viewer.min.js');
-  const g=document.createElement('model-viewer'); for(const [k,v] of Object.entries({'camera-controls':'','auto-rotate':'','shadow-intensity':'1','touch-action':'pan-y','alt':'Üretilen 3D model'}))g.setAttribute(k,v);
-  g.src=uGlb; $('onizle').hidden=true; $('sahne').append(g); scrollTo({top:0,behavior:'smooth'});
-}
-$('yap').onclick=async()=>{
-  calisiyor=true; hazir(); modelGizle(); $('onizle').hidden=false; durum('Başlıyor…'); cubuk(undefined);
-  try{kilit=await navigator.wakeLock?.request('screen')}catch{}
-  navigator.storage?.persist?.().catch(()=>{});
-  if(!isci){
-    isci=new Worker('isci.js',{type:'module'});
-    isci.onerror=e=>{console.error(e.message);isci?.terminate();isci=null;durum(cevir(e.message||'program açılamadı, tarayıcını güncelle'),true);bitir()};
-    isci.onmessage=async({data:m})=>{
-      if(m.tip==='adim'){durum(m.yazi);cubuk(m.yuzde==null?undefined:Math.min(100,m.yuzde))}
-      else if(m.tip==='motor'){motor=m.ep;hafiza.yaz('yarim',m.ep)}
-      else if(m.tip==='hata'){durum(cevir(m.mesaj),true);bitir()}
-      else if(m.tip==='bitti'){
-        const dk=Math.floor(m.sure/60), sn=Math.round(m.sure%60);
-        durum('Bitti! '+(m.blob.size/1e6).toFixed(1).replace('.',',')+' MB, '+m.ucgen.toLocaleString('tr-TR')+' üçgen, '+(dk?dk+' dk ':'')+sn+' sn sürdü.'); bitir();
-        try{await goster(m.blob)}catch{durum('Bitti! Önizleme açılamadı ama dosyayı indirebilirsin.')}
-      }
-    };
-  }
-  isci.postMessage({resim:await createImageBitmap(resim),kat:+$('kalite').value,islemci:$('islemci').checked});
-};
-$('dur').onclick=()=>{isci?.terminate();isci=null;durum('Durduruldu.');bitir()};
-$('temizle').onclick=()=>{
-  modelGizle(); if(uOn)URL.revokeObjectURL(uOn); resim=uOn=null; $('onizle').hidden=true; $('onizle').removeAttribute('src'); $('dosya').value=''; $('kup').style.display='';
-  $('temizle').hidden=true; $('dosyaYazi').textContent='Resim seç'; durum('Önce bir resim seç.'); hazir();
-};
-$('modelsil').onclick=async()=>{isci?.terminate();isci=null;try{await caches.delete(DEPO)}catch{};durum('Yapay zekâ dosyaları silindi.');ilkYaz()};
-}
-</script>
+<script src="uygulama.js"></script>
 </body>
 </html>
